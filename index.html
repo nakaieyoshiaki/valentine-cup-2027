@@ -344,6 +344,12 @@ function nameHtml(id,fb){
   if(!id)return '<span class="nm">'+esc(fb||'未定')+'</span>';
   var t=T[id];return '<span class="nm">'+esc(t.name)+(t.name!==t.id?'<span class="code">'+esc(t.id)+'</span>':'')+'</span>';
 }
+function jrTx(m){
+  var j=m.jr||[];if(!j.length)return '運営';
+  var q=j.map(function(x){return x==='OPS'?'':ref(x)});
+  if(j.length===2&&j[0][0]==='W'&&j[1][0]==='L'&&j[0].slice(2)===j[1].slice(2)&&!q[0]&&!q[1])return M[j[0].slice(2)].tag+'の2チーム';
+  return j.map(function(x,i){return x==='OPS'?'運営':(q[i]?tn(q[i]):refLabel(x).replace('の勝者','勝者').replace('の敗者','敗者'))}).join('・');
+}
 function matchCard(m){
   var ts=teamsOf(m),r=res(m),st=status(m),lab={done:r.done&&!r.win?'引き分け':'終了',live:'試合中',wait:'結果待ち',plan:'予定'}[st];
   var h='<article class="mc ct'+m.stream+(st==='live'?' live':'')+'" id="m-'+m.id+'"><div class="mc-h"><span>'+esc(m.tag)+'</span><span class="num">'+mrange(m)+'</span><span class="chip ct ct'+m.stream+'">'+esc(ST[m.stream].name)+'</span>'+(m.w!=null?'<span class="chip warm">アップ '+fm(m.w+mdelay(m))+'〜</span>':'')+'<span class="sp"></span><span class="chip '+(st==='plan'?'':st)+'">'+lab+'</span></div>';
@@ -356,7 +362,7 @@ function matchCard(m){
     h+='<div class="'+cl+'">'+nameHtml(id,refLabel(m.t[i]))+'<span class="sc">'+sc+'</span></div>';
   }
   var jr=(m.jr||[]).map(function(x){if(x==='OPS')return {id:null,l:'運営'};var q=ref(x);return {id:q,l:q?tn(q):refLabel(x)}});
-  h+='<div class="jr'+(jr.some(function(j){return j.id&&j.id===ui.my})?' me':'')+'"><span class="jl">審判</span>'+(jr.length?jr.map(function(j){return esc(j.l)}).join('・'):'運営')+'</div>';
+  h+='<div class="jr'+(jr.some(function(j){return j.id&&j.id===ui.my})?' me':'')+'"><span class="jl">審判</span>'+esc(jrTx(m))+'</div>';
   if(ui.admin&&ts[0]&&ts[1])h+='<div class="adm"><button class="btn sm" data-act="edit" data-id="'+m.id+'">結果を入力</button></div>';
   return h+'</article>';
 }
@@ -522,36 +528,42 @@ function progHtml(){
 }
 function cell(m,col,row,span,w){return '<div class="cell" style="grid-column:'+col+';grid-row:'+row+(span?'/span '+span:'')+'">'+matchCard(M[m])+'</div>'}
 function bracketHtml(){
-  var h='<div class="seg"><button data-act="kt" data-k="ko" aria-pressed="'+(ui.kt==='ko')+'">決勝トーナメント</button><button data-act="kt" data-k="fm" aria-pressed="'+(ui.kt==='fm')+'">フレンドリーマッチ</button></div>';
-  if(ui.kt==='ko'){
-    h+=podium('0 0 14px');
-    h+='<p class="small muted" style="margin:0 0 8px">12月6日(日) 東陽中学校。各リーグ1位・2位と、敗者復活戦の上位（午前2・午後2）の16チームが進出します。横にスクロールできます。</p>';
-    h+='<div class="brs"><div class="br c4">';
-    ['1回戦','準々決勝','準決勝','決勝'].forEach(function(t,i){h+='<div class="bh" style="grid-column:'+(i+1)+';grid-row:1">'+t+'</div>'});
-    for(var i=1;i<=8;i++)h+=cell('M'+i,1,i+1);
-    for(i=1;i<=4;i++)h+=cell('QF'+i,2,2*i,2);
-    for(i=1;i<=2;i++)h+=cell('SF'+i,3,4*i-2,4);
-    h+=cell('F',4,2,8)+'</div></div>';
-    h+='<h2 style="margin-top:22px">3位決定戦</h2><div style="max-width:340px">'+matchCard(M.TP)+'</div>';
-  }else{
-    h+='<p class="small muted" style="margin:0 0 8px">決勝トーナメント1回戦で負けたチームによる、負け下がりの3セットマッチです。決勝トーナメントと同じコートA・Bで行います。</p><div class="brs"><div class="br c3">';
-    ['1回戦','準決勝','決勝'].forEach(function(t,i){h+='<div class="bh" style="grid-column:'+(i+1)+';grid-row:1">'+t+'</div>'});
-    for(var j=1;j<=4;j++)h+=cell('FM'+j,1,j+1);
-    h+=cell('FSF1',2,2,2)+cell('FSF2',2,4,2)+cell('FF',3,2,4)+'</div></div>';
-  }
+  var h=podium('0 0 14px');
+  h+='<p class="small muted" style="margin:0 0 8px">各リーグの上位4チーム、計16チームで行います。すべて3セットマッチです。横にスクロールできます。</p>';
+  h+='<div class="brs"><div class="br c4">';
+  ['1回戦','準々決勝','準決勝','決勝'].forEach(function(t,i){h+='<div class="bh" style="grid-column:'+(i+1)+';grid-row:1">'+t+'</div>'});
+  for(var i=1;i<=8;i++)h+=cell('M'+i,1,i+1);
+  for(i=1;i<=4;i++)h+=cell('QF'+i,2,2*i,2);
+  for(i=1;i<=2;i++)h+=cell('SF'+i,3,4*i-2,4);
+  h+=cell('F',4,2,8)+'</div></div>';
+  h+='<h2 style="margin-top:22px">3位決定戦</h2><div style="max-width:340px">'+matchCard(M.TP)+'</div>';
   return h;
 }
-function adminHtml(){
-  var h='<section class="sec"><h2>運営メニュー</h2><p class="note">変更はこの端末にためておき、「公開する」を押したときにまとめて全員の画面へ反映されます。別々の試合を複数の運営が入力しても、互いの入力は消えません。同じ試合を同時に入力した場合は、あとから公開した内容が残ります。</p></section>';
-  h+='<section class="sec"><h2>チーム名</h2><p class="small muted">仮の名前で入っています。抽選会（11月22日）のあと、実際のチーム名に書き換えてください。</p>';
+function tieHtml(){
+  var out='',dup='';
   BL.forEach(function(b){
-    h+='<div class="card" style="margin-bottom:10px"><h3>'+b+'リーグ</h3><div class="grid2">'+S.teams.filter(function(t){return t.block===b}).map(function(t){return '<label class="small muted">'+t.id+'<input type="text" style="width:100%" value="'+esc(t.name)+'" data-chg="tname" data-id="'+t.id+'" maxlength="24"></label>'}).join('')+'</div></div>';
+    if(!blockDone(b))return;
+    var rows=standings(b),seen={};
+    for(var k=1;k<=4;k++){
+      var r=rows[k-1];if(!r||!r.tied)continue;
+      var grp=rows.filter(function(x){return x.rank===r.rank}),key='R:'+b+':'+k,cur=S.ko.over[key]||'';
+      if(cur){if(seen[cur])dup+='<p class="note" style="color:var(--warn)">'+b+'リーグで、同じチームが2つの順位に選ばれています。</p>';seen[cur]=1}
+      out+='<label class="small muted">'+b+'リーグ '+k+'位（同じ成績：'+grp.map(function(x){return esc(x.id===T[x.id].name?x.id:T[x.id].name)}).join('・')+'）<select data-chg="over" data-r="'+key+'"><option value="">未決定</option>'+grp.map(function(x){return '<option value="'+x.id+'"'+(cur===x.id?' selected':'')+'>'+esc(T[x.id].name)+'</option>'}).join('')+'</select></label>';
+    }
   });
-  h+='</section><section class="sec"><h2>リーグ表を出力</h2><p class="small muted">チーム名を入れたあとに押してください。A〜Fリーグと敗者復活戦の、8枚を作ります。「成績表」は、結果が入った状態を出力します。印刷するか、PDFとして保存できます。</p><div class="kv"><button class="btn" data-act="prt" data-m="poster">掲示用（A3横）</button><button class="btn" data-act="prt" data-m="hand">配布用（A4横）</button><button class="btn" data-act="prt" data-m="rec">本部記録用（A4横）</button><button class="btn" data-act="prt" data-m="result">成績表（結果入り・A4横）</button></div></section><section class="sec"><h2>トーナメント表を出力</h2><p class="small muted">決勝トーナメントと、フレンドリーマッチの2枚を作ります。チーム名と結果が入っていれば、そのまま載ります。まだ決まっていない所は、「Aリーグ1位」などと表示します。印刷するか、PDFとして保存できます。</p><div class="kv"><button class="btn" data-act="prt" data-m="k3">掲示用（A3横）</button><button class="btn" data-act="prt" data-m="k4">配布用（A4横）</button></div></section><section class="sec"><h2>進出チームを手で決める</h2><p class="small muted">順位は結果から自動で決まります。同じ成績で運営が順位を決めたときだけ、ここで指定します。「自動」のままなら変わりません。</p><div class="card"><div class="grid2">';
-  S.ko.refs.forEach(function(r){
-    h+='<label class="small muted">'+esc(refLabel(r))+'<select data-chg="over" data-r="'+r+'"><option value="">自動</option>'+S.teams.map(function(t){return '<option value="'+t.id+'"'+(S.ko.over[r]===t.id?' selected':'')+'>'+esc(t.name)+'</option>'}).join('')+'</select></label>';
+  if(!out)return '<p class="small muted">いまは、じゃんけんが必要なチームはありません。リーグの全試合が終わって、同じ成績のチームが出たときに、ここに表示されます。</p>';
+  return '<p class="small muted">勝点・得失・残存がすべて同じチームです。じゃんけんの結果を選ぶと、決勝トーナメント表に反映されます。</p><div class="grid2">'+out+'</div>'+dup;
+}
+function adminHtml(){
+  var h='<section class="sec"><h2>運営メニュー</h2><p class="note">結果の入力は、この端末にためておき、「公開する」を押したときにまとめて全員の画面へ反映されます。別々の試合を複数の運営が入力しても、互いの入力は消えません。同じ試合を同時に入力した場合は、あとから公開した内容が残ります。</p></section>';
+  h+='<section class="sec"><h2>チーム名</h2><p class="small muted">仮の名前（A1〜D7）で入っています。抽選のあと、実際のチーム名に書き換えてください。書き換えたあとに「公開する」を押します。</p>';
+  BL.forEach(function(b){
+    var ts=S.teams.filter(function(t){return t.block===b});
+    h+='<div class="card" style="margin-bottom:10px"><h3>'+b+'リーグ（'+ts.length+'チーム）</h3><div class="grid2">'+ts.map(function(t){return '<label class="small muted">'+t.id+'<input type="text" style="width:100%" value="'+esc(t.name)+'" data-chg="tname" data-id="'+t.id+'" maxlength="24"></label>'}).join('')+'</div></div>';
   });
-  h+='</div></div></section><section class="sec"><button class="btn warn" data-act="exitadmin">運営メニューを閉じる</button></section>';
+  h+='</section><section class="sec"><h2>同じ成績のチーム（じゃんけん）</h2>'+tieHtml()+'</section>';
+  h+='<section class="sec"><h2>入力テストの後片付け</h2><p class="small muted">テストで入れた結果と進行状況を、すべて消して、全試合を「予定」に戻します。チーム名は消えません。押したあとに「公開する」を押すと、全員の画面も戻ります。大会前日のテストのあと、本番の前に必ず1回行ってください。</p><button class="btn warn" data-act="resetall">結果をすべて消す</button></section>';
+  h+='<section class="sec"><button class="btn warn" data-act="exitadmin">運営メニューを閉じる</button></section>';
   return h;
 }
 function remSel(i,k,v){var o='<option value="">–</option>';for(var n=0;n<=8;n++)o+='<option value="'+n+'"'+(v===n?' selected':'')+'>'+n+'人</option>';return '<select data-chg="rem" data-i="'+i+'" data-k="'+k+'" aria-label="第'+(i+1)+'セット 残り内野人数">'+o+'</select>'}
@@ -657,18 +669,19 @@ function openPrint(mode){
   el.style.display='block';document.body.classList.add('prt-on');el.scrollTop=0;prtZoom();
 }
 function sheetHtml(){
-  var m=M[ui.edit],ts=teamsOf(m),dr=ui.draft,a=0,b=0,locked=false,n=m.bo===1?1:3,nd=need(m);
-  var h='<div class="sheet-bg" data-act="bg"><div class="sheet" role="dialog" aria-modal="true" aria-label="結果入力"><h2>'+esc(m.tag)+' の結果</h2><p class="small muted" style="margin:0 0 6px">'+(n===1?'1セットマッチです。勝者を選び、セット終了時の残り内野人数を入れます。':'各セットの勝者を選び、セット終了時の残り内野人数を入れます。2セット先取で勝敗が決まります。')+'</p>';
+  var m=M[ui.edit],ts=teamsOf(m),dr=ui.draft,a=0,b=0,locked=false,n=m.bo===1?1:(m.bo===2?2:3),nd=m.bo===2?9:need(m);
+  var h='<div class="sheet-bg" data-act="bg"><div class="sheet" role="dialog" aria-modal="true" aria-label="結果入力"><h2>'+esc(m.tag)+' の結果</h2><p class="small muted" style="margin:0 0 6px">'+(n===1?'1セットマッチです。勝者を選び、セット終了時の残り内野人数を入れます。':(m.bo===2?'2セットとも、勝ったチームを選び、セット終了時の残り内野人数を入れます。1勝1敗は引き分けです。延長のセットは、延長が終わった時点の人数を入れます。':'各セットの勝者を選び、セット終了時の残り内野人数を入れます。2セット先取で勝敗が決まります。延長のセットは、延長が終わった時点の人数を入れます。'))+'</p>';
   for(var i=0;i<n;i++){
     var dis=locked;
     h+='<div class="setrow"><div class="lab">'+(n===1?'結果':'第'+(i+1)+'セット')+(dis?'（不要）':'')+'</div><div class="seg">'
       +'<button data-act="setw" data-i="'+i+'" data-v="1" aria-pressed="'+(!dis&&dr[i]===1)+'"'+(dis?' disabled':'')+'>'+esc(tn(ts[0]))+'</button>'
-      +'<button data-act="setw" data-i="'+i+'" data-v="0" aria-pressed="'+(!dis&&dr[i]===0)+'"'+(dis?' disabled':'')+'>なし</button>'
+      
       +'<button data-act="setw" data-i="'+i+'" data-v="2" aria-pressed="'+(!dis&&dr[i]===2)+'"'+(dis?' disabled':'')+'>'+esc(tn(ts[1]))+'</button></div>'
       +(dis?'':'<div class="grid2" style="margin-top:6px"><label class="small muted">'+esc(tn(ts[0]))+' の残り内野'+remSel(i,0,ui.draftRem[i][0])+'</label><label class="small muted">'+esc(tn(ts[1]))+' の残り内野'+remSel(i,1,ui.draftRem[i][1])+'</label></div>')+'</div>';
     if(!dis){if(dr[i]===1)a++;else if(dr[i]===2)b++;if(a>=nd||b>=nd)locked=true}
   }
-  h+='<div class="kv" style="margin:10px 0"><span class="big">'+a+' - '+b+'</span><span class="small muted">'+(a>=nd||b>=nd?'勝者: '+esc(tn(ts[a>b?0:1])):'まだ勝敗は決まっていません')+'</span></div>'
+  h+='<div class="kv" style="margin:8px 0 0"><span class="small muted">男女混合にできないとき</span><button class="btn ghost sm" data-act="ff" data-w="1">'+esc(tn(ts[0]))+'の不戦敗</button><button class="btn ghost sm" data-act="ff" data-w="2">'+esc(tn(ts[1]))+'の不戦敗</button></div>';
+  h+='<div class="kv" style="margin:10px 0"><span class="big">'+a+' - '+b+'</span><span class="small muted">'+(m.bo===2?(a+b===2?(a===b?'引き分け（勝点は1点ずつ）':'勝者: '+esc(tn(ts[a>b?0:1]))):'2セットとも入力してください'):(a>=nd||b>=nd?'勝者: '+esc(tn(ts[a>b?0:1])):'まだ勝敗は決まっていません'))+'</span></div>'
     +'<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="save">保存</button><button class="btn warn" data-act="clear">結果を消す</button><button class="btn ghost" data-act="close">閉じる</button></div></div></div>';
   return h;
 }
@@ -692,9 +705,9 @@ function render(){fixCur();
   else if(ui.tab==='sched')body=scheduleHtml();
   else if(ui.tab==='prog')body=progHtml();
   else if(ui.tab==='league')body=leagueHtml();
-  else if(ui.tab==='ko')body='<div class="card"><h2>準備中</h2><p class="small muted" style="margin:0">この画面は、次の段階で作ります。</p></div>';
+  else if(ui.tab==='ko')body=bracketHtml();
   else if(ui.tab==='admin'&&ui.admin)body=adminHtml();
-  var foot=true?'<footer class="f">画面確認用の試作版です。時間割・大会情報は案の内容です。</footer>':'<footer class="f"><div>表示は、運営が結果を入力するたびに、約'+Math.round(POLL/1000)+'秒ごとに自動で更新されます。</div>'+(ui.net===false?'<div class="small" style="margin-top:6px;color:var(--ball)">最新の情報を取得できません。電波の良い場所で、ページを開き直してください。</div>':'')+'<button class="btn ghost sm" data-act="login">運営の方はこちら</button></footer>';
+  var foot=ui.admin?'':'<footer class="f"><div>表示は、運営が結果を入力するたびに、約'+Math.round(POLL/1000)+'秒ごとに自動で更新されます。</div>'+(ui.net===false?'<div class="small" style="margin-top:6px;color:var(--ball)">最新の情報を取得できません。電波の良い場所で、ページを開き直してください。</div>':'')+'<button class="btn ghost sm" data-act="login">運営の方はこちら</button></footer>';
   app.innerHTML='<header class="top"><div class="top-in"><div class="brand">Valentine Cup 2027<small>ドッジボール大会 進行表</small></div><div class="upd">最終更新<br><span class="num" style="font-size:16px;font-weight:700">'+esc(updText()||'—')+'</span></div><span class="court-mark"></span></div></header><main class="wrap" aria-live="polite">'+body+(ui.tab==='admin'?'':foot)+'</main>'
     +(ui.dirty?'<div class="pubbar"><span>未公開の変更 '+ui.dirty+'件</span><button class="btn" data-act="publish"'+(ui.busy?' disabled':'')+'>'+(ui.busy?'公開中…':'公開する')+'</button></div>':'')
     +navHtml()+(ui.edit?sheetHtml():'')+(ui.pinAsk?pinHtml():'')+(ui.toast?'<div class="toast" role="status">'+esc(ui.toast)+'</div>':'');
@@ -800,10 +813,12 @@ function act(a,d,el,e){
   if(a==='bg'){if(e.target===el){ui.edit=null;render()}return}
   if(a==='close'){ui.edit=null;render();return}
   if(a==='edit'){var m=M[d.id],ss=m.sets||[];ui.edit=d.id;ui.draft=[ss[0]||0,ss[1]||0,ss[2]||0];ui.draftRem=[0,1,2].map(function(i){var q=(m.rem||[])[i];return q?[q[0],q[1]]:[null,null]});render();return}
+  if(a==='ff'){var lw=+d.w,wn=3-lw;for(var q=0;q<3;q++){ui.draft[q]=q<2?wn:0;ui.draftRem[q]=q<2?(wn===1?[8,0]:[0,8]):[null,null]}render();return}
+  if(a==='resetall'){if(!confirm('入力した結果と進行状況を、すべて消します。よろしいですか？'))return;S.matches.forEach(function(m){m.sets=[];m.rem=[];m.f=0});S.streams.forEach(function(s){s.cur=-1;s.delay=0;s.man=0;delete s.dir});S.ko.over={};touch();toast('結果をすべて消しました。「公開する」を押すと、全員の画面に反映されます。');return}
   if(a==='setw'){ui.draft[+d.i]=+d.v;render();return}
   if(a==='clear'){M[ui.edit].sets=[];M[ui.edit].rem=[];M[ui.edit].f=0;var cs=ST[M[ui.edit].stream];if(cs&&cs.cur>M[ui.edit].ord)cs.cur=M[ui.edit].ord;ui.edit=null;touch();render();return}
   if(a==='save'){
-    var m2=M[ui.edit],w1=0,w2=0,sets=[],nd=need(m2),n=m2.bo===1?1:3;var wasDone=res(m2).done;
+    var m2=M[ui.edit],w1=0,w2=0,sets=[],nd=m2.bo===2?9:need(m2),n=m2.bo===1?1:(m2.bo===2?2:3);var wasDone=res(m2).done;
     for(var i=0;i<n;i++){if(w1>=nd||w2>=nd)break;var v=ui.draft[i];sets.push(v);if(v===1)w1++;else if(v===2)w2++}
     while(sets.length&&sets[sets.length-1]===0)sets.pop();
     m2.sets=sets;m2.rem=sets.map(function(v,i){var q=ui.draftRem[i];return (q&&q[0]!=null&&q[1]!=null)?[q[0],q[1]]:[null,null]});
