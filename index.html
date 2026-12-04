@@ -250,6 +250,13 @@ footer.f .btn{margin-top:8px}
 .pp.a3p{width:297mm;height:420mm;padding:12mm 14mm;font-size:14pt}
 .a3p .bkA{zoom:1.38;flex:none;height:241mm;align-self:center;margin-top:5mm}
 .a3l .pxg{margin-top:5mm}.a3l .pp-f{margin-top:4mm}
+.ordt{display:grid;grid-template-columns:22mm 30mm 28mm 1fr 44mm;border:.35mm solid #444;border-right:0;border-bottom:0;margin-top:4mm}
+.ordt .c{border-right:.35mm solid #444;border-bottom:.35mm solid #444;display:flex;align-items:center;justify-content:center;text-align:center;padding:1mm 2mm;min-height:15.5mm;font-size:12pt;min-width:0}
+.ordt .c.h{background:#f1dde4;min-height:9mm;font-size:10.5pt;font-weight:700}.ordt .c.z{background:#fdf5f8}
+.ordt .c.n b{font-size:1.1em}.ordt .c.t{justify-content:flex-start;font-weight:900;font-size:13pt;text-align:left}.ordt .c.t .vs{font-weight:400;font-size:.7em;color:#666}
+.ordt .c.r{font-size:10pt;color:#333}
+.ct{display:inline-block;color:#fff;font-weight:700;font-size:10pt;border-radius:1mm;padding:.5mm 2.5mm}.ct.ca{background:#1f63b0}.ct.cb{background:#2a7a4b}
+.dlg{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:center}.dlg b{font-size:13px;text-align:center}.dll{font-weight:700;white-space:nowrap}.dlg .btn{padding:8px 4px;font-size:13px}
 @media print{.pp{margin:0;box-shadow:none;zoom:1}}
 
 .pxg .rz .ps i{display:block;margin:0}
@@ -480,7 +487,7 @@ function infoHtml(){
    +'<li>対戦相手・審判・運営への敬意を持ち、野次や暴言はやめましょう。審判への抗議はできません。</li>'
    +'</ul></div></section>';
 }
-function homeHtml(){return heroHtml()+myTeamHtml()+infoHtml()}
+function homeHtml(){return heroHtml()+myTeamHtml()+dlHtml()+infoHtml()}
 function filterOk(m,f){
   if(f==='all')return true;
   if(f==='LB')return m.stage==='lb';
@@ -613,14 +620,14 @@ function adminHtml(){
   });
   h+='</section><section class="sec"><h2>同じ成績のチーム（じゃんけん）</h2>'+tieHtml()+'</section>';
   h+='<section class="sec"><h2>入力テストの後片付け</h2><p class="small muted">テストで入れた結果と進行状況を、すべて消して、全試合を「予定」に戻します。チーム名は消えません。押したあとに「公開する」を押すと、全員の画面も戻ります。大会前日のテストのあと、本番の前に必ず1回行ってください。</p><button class="btn warn" data-act="resetall">結果をすべて消す</button></section>';
-  h+='<section class="sec"><h2>印刷用シート</h2><p class="small muted">チーム名を入れたあとに押してください。リーグ表は、A〜Dリーグの4枚です。「本部記録用」は、手書きで記録する用紙で、A4横です。ほかはA4縦です。成績表は、結果が入った状態を出力します。印刷するか、PDFとして保存できます。</p><div class="kv"><button class="btn" data-act="prt" data-m="hand">配布用（日程）</button><button class="btn" data-act="prt" data-m="rec">本部記録用（A4横）</button><button class="btn" data-act="prt" data-m="result">成績表（結果入り）</button><button class="btn" data-act="prt" data-m="brk">トーナメント表</button></div><p class="small muted" style="margin-top:10px">会場に貼る大きな用紙は、A3です。予選リーグは、A3横で4枚、決勝トーナメントは、A3縦で1枚です。どちらも、そのときの結果が入ります。</p><div class="kv"><button class="btn" data-act="prt" data-m="a3l">掲示用A3（予選リーグ）</button><button class="btn" data-act="prt" data-m="a3b">掲示用A3（トーナメント）</button></div></section>';
+  h+='<section class="sec"><h2>印刷用シート</h2><p class="small muted">チーム名を入れたあとに押してください。リーグ表は、A〜Dリーグの4枚です。「本部記録用」は、手書きで記録する用紙で、A4横です。ほかはA4縦です。成績表は、結果が入った状態を出力します。印刷するか、PDFとして保存できます。</p><div class="kv"><button class="btn" data-act="prt" data-m="hand">配布用（日程）</button><button class="btn" data-act="prt" data-m="ord">試合順一覧表</button><button class="btn" data-act="prt" data-m="rec">本部記録用（A4横）</button><button class="btn" data-act="prt" data-m="result">成績表（結果入り）</button><button class="btn" data-act="prt" data-m="brk">トーナメント表</button></div><p class="small muted" style="margin-top:10px">会場に貼る大きな用紙は、A3です。予選リーグは、A3横で4枚、決勝トーナメントは、A3縦で1枚です。どちらも、そのときの結果が入ります。</p><div class="kv"><button class="btn" data-act="prt" data-m="a3l">掲示用A3（予選リーグ）</button><button class="btn" data-act="prt" data-m="a3b">掲示用A3（トーナメント）</button></div></section>';
   h+='<section class="sec"><button class="btn warn" data-act="exitadmin">運営メニューを閉じる</button></section>';
   return h;
 }
 function remSel(i,k,v){var o='<option value="">–</option>';for(var n=0;n<=8;n++)o+='<option value="'+n+'"'+(v===n?' selected':'')+'>'+n+'人</option>';return '<select data-chg="rem" data-i="'+i+'" data-k="'+k+'" aria-label="第'+(i+1)+'セット 残り内野人数">'+o+'</select>'}
 /* ---------- print sheets ---------- */
 var PRT_MODE='hand';
-var PRT_INFO={hand:{n:'配布用（日程）'},rec:{n:'本部記録用（A4横）'},result:{n:'成績表（結果入り）'},brk:{n:'トーナメント表'},a3l:{n:'掲示用A3（予選リーグ）'},a3b:{n:'掲示用A3（トーナメント）'}};
+var PRT_INFO={hand:{n:'配布用（日程）'},rec:{n:'本部記録用（A4横）'},result:{n:'成績表（結果入り）'},brk:{n:'トーナメント表'},a3l:{n:'掲示用A3（予選リーグ）'},a3b:{n:'掲示用A3（トーナメント）'},ord:{n:'試合順一覧表'}};
 function pnm(x){var q=ref(x);return q?tn(q):refLabel(x)}
 function pph(x){return ref(x)?esc(pnm(x)):'<span class="ph">'+esc(pnm(x))+'</span>'}
 function psc(x,lim){var nm=pnm(x),sc=nm.length>lim?Math.max(.42,lim/nm.length):1,t=pph(x);return sc<1?'<span style="font-size:'+sc.toFixed(2)+'em">'+t+'</span>':t}
@@ -708,7 +715,7 @@ function bracketPage(a3){
 function printHtml(mode){
   if(mode==='brk')return bracketPage();
   if(mode==='a3b')return bracketPage(true);
-  return BL.map(function(b){return leaguePage(b,mode)}).join('');
+  return BL.map(function(b){return mode==='ord'?ordPage(b):leaguePage(b,mode)}).join('');
 }
 function prtZoom(){var el=document.getElementById('prt');if(!el)return;var z=Math.min(1,(el.clientWidth-16)/((PRT_MODE==='a3l'?420:(PRT_MODE==='rec'||PRT_MODE==='a3b'?297:210))*3.7795));el.style.setProperty('--z',Math.max(.3,z).toFixed(3))}
 function openPrint(mode){
@@ -726,8 +733,41 @@ function openPrint(mode){
   }
   var ps=document.getElementById('prt-page');if(!ps){ps=document.createElement('style');ps.id='prt-page';document.head.appendChild(ps)}
   ps.textContent='@page{size:'+(PRT_MODE==='a3l'||PRT_MODE==='a3b'?'A3':'A4')+' '+(PRT_MODE==='rec'||PRT_MODE==='a3l'?'landscape':'portrait')+';margin:0}';
-  el.innerHTML='<div class="noprint prt-bar">'+['hand','rec','result','brk','a3l','a3b'].map(function(k){return '<button class="btn sm'+(PRT_MODE===k?'':' ghost')+'" data-p="'+k+'">'+PRT_INFO[k].n+'</button>'}).join('')+'<span class="sp" style="flex:1"></span><button class="btn sm" data-p="go">印刷／PDF保存</button><button class="btn sm ghost" data-p="close">閉じる</button></div><div class="prt-body">'+printHtml(PRT_MODE)+'<p class="noprint small muted" style="text-align:center;padding:0 12px">'+({rec:'A4横',a3l:'A3横',a3b:'A3縦'}[PRT_MODE]||'A4縦')+'で作ります。印刷の画面で、「送信先」を「PDFに保存」にするとPDFになります。「余白」は「なし」、「倍率」は100%、「背景のグラフィック」はオンにしてください。</p></div>';
+  el.innerHTML='<div class="noprint prt-bar">'+['hand','ord','rec','result','brk','a3l','a3b'].map(function(k){return '<button class="btn sm'+(PRT_MODE===k?'':' ghost')+'" data-p="'+k+'">'+PRT_INFO[k].n+'</button>'}).join('')+'<span class="sp" style="flex:1"></span><button class="btn sm" data-p="go">印刷／PDF保存</button><button class="btn sm ghost" data-p="close">閉じる</button></div><div class="prt-body">'+printHtml(PRT_MODE)+'<p class="noprint small muted" style="text-align:center;padding:0 12px">'+({rec:'A4横',a3l:'A3横',a3b:'A3縦'}[PRT_MODE]||'A4縦')+'で作ります。印刷の画面で、「送信先」を「PDFに保存」にするとPDFになります。「余白」は「なし」、「倍率」は100%、「背景のグラフィック」はオンにしてください。</p></div>';
   el.style.display='block';document.body.classList.add('prt-on');el.scrollTop=0;prtZoom();
+}
+
+function ordPage(b){
+  var ms=S.matches.filter(function(m){return m.stage==='league'&&m.block===b}).sort(function(x,y){return x.s-y.s||S.streams.indexOf(ST[x.stream])-S.streams.indexOf(ST[y.stream])});
+  var h='<section class="pp">'+pHead(b+'リーグ　試合順',pSub(),'試合順一覧表')+'<div class="pp-b"><div class="ordt"><div class="c h">試合</div><div class="c h">時刻</div><div class="c h">コート</div><div class="c h">対戦</div><div class="c h">審判</div>';
+  ms.forEach(function(m,i){
+    var z=i%2?' z':'',cc=m.stream==='CB'?'cb':'ca',t0=nmLen(m.t[0]),t1=nmLen(m.t[1]),sc=(t0+t1+4)>22?Math.max(.55,22/(t0+t1+4)):1;
+    h+='<div class="c n'+z+'"><b>第'+m.no+'</b></div><div class="c'+z+'"><b>'+fm(m.s)+'</b>〜</div><div class="c'+z+'"><span class="ct '+cc+'">'+esc(ST[m.stream].name)+'</span></div><div class="c t'+z+'"'+(sc<1?' style="font-size:'+sc.toFixed(2)+'em"':'')+'>'+pph(m.t[0])+'<span class="vs">　vs　</span>'+pph(m.t[1])+'</div><div class="c r'+z+'">'+esc(jrTx(m))+'</div>';
+  });
+  return h+'</div></div><p class="pp-f">全'+ms.length+'試合です。時刻は予定です。進行状況により、前後することがあります。審判は予定です。審判は後審制で、直前に試合を終えた2チームが、同じコートの次の試合を担当します。各コートの第1試合は、運営が担当します。</p></section>';
+}
+var DL_BUSY=false;
+function dlJs(src){return new Promise(function(ok,ng){var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ng;document.head.appendChild(s)})}
+function dlLibs(){return (window.html2canvas&&window.jspdf)?Promise.resolve():Promise.all([dlJs('html2canvas.min.js'),dlJs('jspdf.umd.min.js')])}
+function dlPdf(b,k){
+  if(DL_BUSY)return;DL_BUSY=true;
+  var nm='ValentineCup2027_'+b+'リーグ_'+(k==='ord'?'試合順一覧表':'リーグ表')+'.pdf',wrap=null;
+  toast('PDFを作っています。少しお待ちください。');
+  dlLibs().then(function(){
+    wrap=document.createElement('div');wrap.style.cssText='position:fixed;left:-10000px;top:0;width:210mm;background:#fff';
+    wrap.innerHTML=k==='ord'?ordPage(b):leaguePage(b,'hand');document.body.appendChild(wrap);
+    var el=wrap.firstElementChild;el.style.margin='0';el.style.boxShadow='none';el.style.zoom='1';
+    return (document.fonts&&document.fonts.ready||Promise.resolve()).then(function(){return window.html2canvas(el,{scale:2.5,backgroundColor:'#ffffff',scrollX:0,scrollY:0})});
+  }).then(function(cv){
+    var pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'portrait'});
+    pdf.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',0,0,210,297);pdf.save(nm);
+    toast('PDFを保存しました（'+nm+'）。');
+  }).catch(function(e){
+    toast('PDFを作れませんでした。印刷の画面を開きます。');openPrint(k==='ord'?'ord':'hand');
+  }).then(function(){if(wrap)wrap.remove();DL_BUSY=false});
+}
+function dlHtml(){
+  return '<section class="sec"><h2>資料ダウンロード</h2><div class="card"><p class="small muted" style="margin:0 0 10px">印刷して使えるPDF（A4）です。チーム名や時刻は、いまの表示と同じです。</p><div class="dlg"><span></span><b>リーグ表</b><b>試合順一覧表</b>'+BL.map(function(b){return '<span class="dll">'+b+'リーグ</span><button class="btn ghost" data-act="dl" data-b="'+b+'" data-k="hand">ダウンロード</button><button class="btn ghost" data-act="dl" data-b="'+b+'" data-k="ord">ダウンロード</button>'}).join('')+'</div></div></section>';
 }
 function sheetHtml(){
   var m=M[ui.edit],ts=teamsOf(m),dr=ui.draft,a=0,b=0,locked=false,n=m.bo===1?1:(m.bo===2?2:3),nd=m.bo===2?9:need(m);
@@ -865,6 +905,7 @@ function act(a,d,el,e){
   if(a==='kt'){ui.kt=d.k;remember();render();return}
   if(a==='onlyme'){ui.onlyMe=!ui.onlyMe;render();return}
   if(a==='prt'){openPrint(d.m);return}
+  if(a==='dl'){dlPdf(d.b,d.k);return}
   if(a==='login'){login();return}
   if(a==='pinok'){pinOk();return}
   if(a==='pincancel'){ui.pinAsk=false;render();return}
