@@ -257,6 +257,7 @@ footer.f .btn{margin-top:8px}
 .ordt .c.r{font-size:10pt;color:#333}
 .ct{display:inline-block;color:#fff;font-weight:700;font-size:10pt;border-radius:1mm;padding:.5mm 2.5mm}.ct.ca{background:#1f63b0}.ct.cb{background:#2a7a4b}
 .dlg{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:center}.dlg b{font-size:13px;text-align:center}.dll{font-weight:700;white-space:nowrap}.dlg .btn{padding:8px 4px;font-size:13px}
+.dlf{display:grid;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.dlf a.btn{display:flex;justify-content:space-between;align-items:center;text-decoration:none;padding:10px 14px;font-size:14px}.dlf a.btn span{font-size:11px;border:1px solid currentColor;border-radius:10px;padding:0 8px}
 @media print{.pp{margin:0;box-shadow:none;zoom:1}}
 
 .pxg .rz .ps i{display:block;margin:0}
@@ -767,7 +768,7 @@ function dlPdf(b,k){
   }).then(function(){if(wrap)wrap.remove();DL_BUSY=false});
 }
 function dlHtml(){
-  return '<section class="sec"><h2>資料ダウンロード</h2><div class="card"><p class="small muted" style="margin:0 0 10px">印刷して使えるPDF（A4）です。チーム名や時刻は、いまの表示と同じです。</p><div class="dlg"><span></span><b>リーグ表</b><b>試合順一覧表</b>'+BL.map(function(b){return '<span class="dll">'+b+'リーグ</span><button class="btn ghost" data-act="dl" data-b="'+b+'" data-k="hand">ダウンロード</button><button class="btn ghost" data-act="dl" data-b="'+b+'" data-k="ord">ダウンロード</button>'}).join('')+'</div></div></section>';
+  return '<section class="sec"><h2>資料ダウンロード</h2><div class="card"><p class="small muted" style="margin:0 0 10px">リーグ表と試合順一覧表は、印刷して使えるPDF（A4）です。チーム名や時刻は、いまの表示と同じです。</p><div class="dlg"><span></span><b>リーグ表</b><b>試合順一覧表</b>'+BL.map(function(b){return '<span class="dll">'+b+'リーグ</span><button class="btn ghost" data-act="dl" data-b="'+b+'" data-k="hand">ダウンロード</button><button class="btn ghost" data-act="dl" data-b="'+b+'" data-k="ord">ダウンロード</button>'}).join('')+'</div><div class="dlf"><a class="btn ghost" href="ValentineCup2027_youkou.pdf" download="ValentineCup2027_大会要項.pdf"><b>大会要項</b><span>PDF</span></a><a class="btn ghost" href="ValentineCup2027_userguide.pdf" download="ValentineCup2027_アプリ利用説明書.pdf"><b>アプリの使い方（利用説明書）</b><span>PDF</span></a></div></div></section>';
 }
 function sheetHtml(){
   var m=M[ui.edit],ts=teamsOf(m),dr=ui.draft,a=0,b=0,locked=false,n=m.bo===1?1:(m.bo===2?2:3),nd=m.bo===2?9:need(m);
